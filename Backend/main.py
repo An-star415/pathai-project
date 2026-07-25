@@ -124,10 +124,10 @@ def mentor_availability_node(state: StudentState) -> StudentState:
     pool = grade_matched if not grade_matched.empty else candidates
 
     if "languages" in pool.columns:
-        language_matched = pool[pool["languages"].str.contains(language, case=False, na=False)]
+        language_matched = pool[pool["languages"].fillna("").str.contains(language, case=False, na=False)]
         if not language_matched.empty:
             pool = language_matched
-
+            
     mentor_names = pool["mentor_name"].tolist()
     recently_used = recent_mentor_state.get(subject, [])
     fresh_names = [name for name in mentor_names if name not in recently_used] or mentor_names
