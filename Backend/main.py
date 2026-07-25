@@ -59,7 +59,12 @@ class StudentIntakeRequest(BaseModel):
     topic: str
     query: str
 
-llm = ChatGroq(model="llama-3.3-70b-versatile", temperature=0, api_key=GROQ_API_KEY)
+# Providing a dummy fallback string prevents the server from crashing on boot if the key loads late
+llm = ChatGroq(
+    model="llama-3.3-70b-versatile", 
+    temperature=0, 
+    api_key=GROQ_API_KEY or "dummy_key_to_prevent_startup_crash"
+)
 
 ROUTER_SYSTEM_PROMPT = """You are an adaptive-learning triage router for a rural K-12 tutoring agent. 
 Based on the student's grade and their own description of what's confusing about the topic, classify them into EXACTLY ONE learning path:
@@ -127,7 +132,7 @@ def mentor_availability_node(state: StudentState) -> StudentState:
         language_matched = pool[pool["languages"].fillna("").str.contains(language, case=False, na=False)]
         if not language_matched.empty:
             pool = language_matched
-            
+
     mentor_names = pool["mentor_name"].tolist()
     recently_used = recent_mentor_state.get(subject, [])
     fresh_names = [name for name in mentor_names if name not in recently_used] or mentor_names
